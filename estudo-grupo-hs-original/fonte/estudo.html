@@ -1,0 +1,1051 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Estudo de Grupo HS</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Barlow+Semi+Condensed:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  /* Base do Portal Comercial HS: fundo claro, cartões brancos, vermelho HS e números em Barlow Semi Condensed.
+     Layout: barra de seleção, faixa vermelha com a ficha do grupo e duas telas em abas (histórico e mapa de pessoas). */
+  color-scheme:light;
+  --bg:#f6f4f4; --surface:#ffffff; --surface2:#faf8f8; --line:#ebe5e5; --line2:#ddd4d4;
+  --ink:#1d1d1b; --ink2:#4a4545; --mute:#7a7171;
+  --red:#cc1719; --red-ink:#b01416; --red-soft:#fbeaea; --red-soft2:#f6d4d4;
+  --good:#1e8a4c; --good-soft:#e5f4ea; --warn-soft:#fbf1dc;
+  --shadow:0 1px 2px rgba(60,20,20,.05),0 6px 20px rgba(60,20,20,.06);
+  --f-body:'Barlow',-apple-system,'Segoe UI',Roboto,Arial,sans-serif;
+  --f-num:'Barlow Semi Condensed','Barlow',-apple-system,'Segoe UI',Arial,sans-serif;
+  --r:14px;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:15px;line-height:1.45;-webkit-font-smoothing:antialiased}
+button,input,select{font:inherit;color:inherit}
+h1,h2,h3,p{margin:0}
+h1,h2,h3{text-wrap:balance}
+:focus-visible{outline:2px solid var(--red);outline-offset:2px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.wrap{max-width:1240px;margin:0 auto;padding:0 24px}
+
+/* barra de seleção */
+.top{position:sticky;top:0;z-index:20;background:var(--surface);border-bottom:1px solid var(--line)}
+.top-in{max-width:1240px;margin:0 auto;padding:9px 24px;display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:8px 18px}
+.crumb{display:flex;align-items:center;gap:10px;font-weight:600;font-size:16.5px}
+.crumb i{width:18px;height:3px;border-radius:2px;background:var(--red)}
+.grow{flex:1}
+.filtros{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.seg{display:inline-flex;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:3px}
+.seg button{border:0;background:none;color:var(--ink2);padding:6px 13px;border-radius:7px;cursor:pointer;font-size:13.5px}
+.seg button.on{background:var(--surface);color:var(--ink);font-weight:600;box-shadow:0 1px 3px rgba(0,0,0,.1)}
+.inp{background:var(--surface);border:1px solid var(--line2);border-radius:9px;padding:6px 10px;min-height:36px;font-size:14px}
+select.inp{cursor:pointer}
+#fG{font-family:var(--f-num);font-weight:600;font-size:17px;min-width:92px}
+.ico-btn{width:36px;height:36px;border:1px solid var(--line2);background:var(--surface);border-radius:9px;cursor:pointer;font-size:19px;line-height:1;color:var(--ink2);display:grid;place-items:center}
+.ico-btn:hover{border-color:var(--red);color:var(--red-ink)}
+
+/* faixa do grupo */
+.band{position:relative;overflow:hidden;color:#fff;background:radial-gradient(110% 130% at 100% 0%,rgba(255,255,255,.17),transparent 55%),linear-gradient(120deg,#d41b1e,#8a0f12)}
+.band::before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(115deg,rgba(255,255,255,.05) 0 2px,transparent 2px 26px);pointer-events:none}
+.band .wrap{position:relative}
+.band :focus-visible{outline-color:#fff}
+.band-main{display:grid;grid-template-columns:auto minmax(0,1.1fr) minmax(0,1.1fr);gap:18px 36px;align-items:center;padding:30px 0 30px}
+.gid{display:flex;flex-direction:column;line-height:1}
+.gid-l{font-size:14.5px;font-weight:500;opacity:.88}
+.gid-n{font-family:var(--f-num);font-weight:700;font-size:clamp(68px,9vw,116px);letter-spacing:-.01em;margin-top:2px}
+.gchips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}
+.gchips span{background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.24);border-radius:999px;padding:4px 12px;font-size:13.5px;font-weight:500}
+.gchips b{font-family:var(--f-num);font-weight:600;font-size:15.5px}
+.rail-t{position:relative;height:10px;border-radius:99px;background:rgba(255,255,255,.22)}
+.rail-d{position:absolute;left:0;top:0;bottom:0;border-radius:99px;background:rgba(255,255,255,.5);transition:width .5s cubic-bezier(.2,.8,.2,1)}
+.rail-w{position:absolute;top:0;bottom:0;border-radius:99px;background:#fff;transition:left .5s cubic-bezier(.2,.8,.2,1),width .5s cubic-bezier(.2,.8,.2,1)}
+.rail-l{display:flex;justify-content:space-between;gap:10px;margin-top:8px;font-size:12.5px;opacity:.92;font-variant-numeric:tabular-nums}
+.rail-l b{font-weight:600}
+.rail-c{font-size:12.5px;opacity:.8;margin-top:4px}
+.gk{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.gk div{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.24);border-radius:14px;padding:12px 14px;min-width:0}
+.gk b{display:block;font-family:var(--f-num);font-weight:700;font-size:36px;line-height:1.05}
+.gk span{display:block;font-size:13px;font-weight:500;line-height:1.25}
+.gk small{display:block;font-size:12px;opacity:.82;margin-top:5px;line-height:1.3}
+.tabs{position:relative;display:inline-flex;justify-self:center;background:var(--bg);border:1px solid var(--line);border-radius:999px;padding:4px;max-width:100%}
+.tabs button{position:relative;z-index:1;border:0;background:none;padding:8px 18px;border-radius:999px;font-weight:600;font-size:14.5px;color:var(--ink2);cursor:pointer;white-space:nowrap;transition:color .25s}
+.tabs button:hover{color:var(--ink)}
+.tabs button[aria-selected="true"]{color:#fff}
+.tabs-ind{position:absolute;top:4px;bottom:4px;left:0;width:0;border-radius:999px;background:linear-gradient(120deg,#d41b1e,#9a1114);box-shadow:0 4px 12px rgba(204,23,25,.32);transition:transform .38s cubic-bezier(.3,.8,.2,1),width .38s cubic-bezier(.3,.8,.2,1)}
+.blob{position:absolute;border-radius:50%;filter:blur(64px);pointer-events:none}
+.b1{width:400px;height:400px;background:#ff6f5e;opacity:.34;top:-190px;left:24%;animation:voa1 18s ease-in-out infinite alternate}
+.b2{width:340px;height:340px;background:#3d0406;opacity:.5;bottom:-200px;right:4%;animation:voa2 23s ease-in-out infinite alternate}
+@keyframes voa1{to{transform:translate(130px,70px) scale(1.15)}}
+@keyframes voa2{to{transform:translate(-150px,-60px) scale(1.1)}}
+.gk div{transition:transform .2s,background .2s}
+.gk div:hover{transform:translateY(-3px);background:rgba(255,255,255,.18)}
+.gid-n.troca{animation:troca .45s cubic-bezier(.2,.8,.2,1)}
+@keyframes troca{from{opacity:0;transform:translateY(14px)}}
+.surge{animation:surge .35s ease}
+@keyframes surge{from{opacity:0;transform:translateY(10px)}}
+.tip{position:fixed;z-index:60;pointer-events:none;background:var(--ink);color:#fff;border-radius:9px;padding:7px 11px;font-size:12.5px;line-height:1.35;max-width:260px;box-shadow:0 10px 26px rgba(29,29,27,.28)}
+.tip b{font-family:var(--f-num);font-size:14.5px}
+
+/* corpo */
+main.wrap{padding-top:26px;padding-bottom:36px}
+.sec-h{display:flex;justify-content:space-between;align-items:flex-end;gap:12px 20px;flex-wrap:wrap;margin-bottom:16px}
+.sec-h h2{font-size:23px;font-weight:600;letter-spacing:-.01em}
+.sec-h p{color:var(--mute);margin-top:3px;max-width:72ch}
+.sec-h label{font-size:13.5px;color:var(--ink2);display:inline-flex;align-items:center;gap:8px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:18px 20px;box-shadow:var(--shadow);min-width:0}
+.card h3{font-size:15.5px;font-weight:600}
+.cap{color:var(--mute);font-size:12.5px}
+.pill{display:inline-flex;align-items:center;gap:4px;font-size:12.5px;font-weight:600;border-radius:999px;padding:2px 10px;white-space:nowrap;font-family:var(--f-num)}
+.pill.g{background:var(--good-soft);color:var(--good)}
+.pill.n{background:var(--surface2);color:var(--ink2);border:1px solid var(--line)}
+.pill.r{background:var(--red-soft);color:var(--red-ink)}
+.btn-q{border:1px solid var(--line2);background:var(--surface);border-radius:9px;padding:7px 12px;font-size:13.5px;font-weight:500;cursor:pointer}
+.btn-q:hover{border-color:var(--red);color:var(--red-ink)}
+.vazio{background:var(--surface);border:1px dashed var(--line2);border-radius:var(--r);padding:34px 20px;text-align:center;color:var(--ink2)}
+
+/* histórico: resumo */
+.resumo{display:grid;grid-template-columns:minmax(250px,1fr) minmax(0,2fr);gap:18px 36px;margin-bottom:22px}
+.res-l{display:flex;flex-direction:column;gap:12px}
+.duo{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.duo div,.trio div{border:1px solid var(--line);border-radius:12px;padding:10px 12px;min-width:0}
+.duo small,.trio small{color:var(--mute);font-size:12px;display:block}
+.duo b{font-family:var(--f-num);font-size:32px;font-weight:600;line-height:1.1}
+.duo span{font-size:12.5px;color:var(--ink2);display:block}
+.splitbar{display:flex;gap:2px;height:10px;border-radius:99px;overflow:hidden;background:var(--line)}
+.splitbar i{display:block;height:100%}
+.trio{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.trio b{font-family:var(--f-num);font-size:22px;font-weight:600;line-height:1.1}
+.blist{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 30px;margin-top:12px}
+.brow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:3px 10px;align-items:baseline}
+.brow .nm{font-size:14.5px;font-weight:500}
+.brow .vl{font-family:var(--f-num);font-weight:600;font-size:22px;line-height:1}
+.brow .bar{grid-column:1/-1;height:8px;background:var(--line);border-radius:99px;overflow:hidden}
+.brow .bar i{display:block;height:100%;border-radius:99px;background:var(--red)}
+.brow.s .bar i{background:var(--ink2)}
+.brow .st{grid-column:1/-1;font-size:12.5px;color:var(--mute)}
+.brow.z{opacity:.5}
+.hl{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:0 0 12px}
+.hl-l{font-size:13px;color:var(--mute);margin-right:4px}
+.chipb{border:1px solid var(--line2);background:var(--surface);border-radius:999px;padding:5px 13px;font-size:13.5px;font-weight:500;color:var(--ink2);cursor:pointer;transition:background .15s,color .15s,border-color .15s,transform .15s}
+.chipb:hover{border-color:var(--red);color:var(--red-ink);transform:translateY(-1px)}
+.chipb.on{background:var(--ink);border-color:var(--ink);color:#fff}
+.brow{cursor:pointer;border-radius:8px;padding:4px 6px;margin:-4px -6px;transition:background .15s}
+.brow:hover{background:var(--surface2)}
+.brow.sel{background:var(--red-soft)}
+.leg{display:flex;gap:6px 16px;flex-wrap:wrap;font-size:12.5px;color:var(--ink2);margin:0 0 12px}
+.leg span{display:inline-flex;align-items:center;gap:6px}
+.leg svg{width:9px;height:16px}
+
+/* histórico: uma ficha por assembleia */
+.meses{display:grid;grid-template-columns:repeat(auto-fill,minmax(266px,1fr));gap:14px}
+.mes{position:relative;overflow:hidden;background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:16px 18px 16px 20px;box-shadow:var(--shadow);display:flex;flex-direction:column;gap:10px}
+.mes{transition:transform .2s,box-shadow .2s,opacity .25s}
+.mes:hover{transform:translateY(-3px);box-shadow:0 2px 4px rgba(60,20,20,.06),0 14px 30px rgba(60,20,20,.11)}
+.mes.ult{box-shadow:0 2px 4px rgba(60,20,20,.05),0 12px 28px rgba(204,23,25,.13)}
+.mes.dim{opacity:.32}
+.tagm.hl{background:var(--red);border-color:var(--red);color:#fff}
+.tagm.hl b{color:#fff}
+.mes::before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--line2)}
+.mes.ult::before{background:var(--red)}
+.mes-h{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.mes-h b{font-size:16.5px;font-weight:600}
+.mes-a{font-size:12.5px;color:var(--mute);margin-top:-9px}
+.mes-n{display:flex;align-items:baseline;gap:8px}
+.mes-n b{font-family:var(--f-num);font-weight:700;font-size:46px;line-height:.95}
+.mes-n span{color:var(--ink2);font-size:13.5px}
+.mes-p{display:flex;flex-wrap:wrap;gap:3px}
+.mes-p svg{width:11px;height:20px;display:block}
+.pp-s{fill:var(--ink2)} .pp-l{fill:var(--red)}
+.tags{display:flex;flex-wrap:wrap;gap:6px}
+.tagm{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;border:1px solid var(--line);background:var(--surface2);border-radius:999px;padding:2px 10px}
+.tagm b{font-family:var(--f-num);font-weight:700;font-size:14.5px;color:var(--red-ink)}
+.tagm.s b{color:var(--ink)}
+.mes-l{font-size:13px;color:var(--ink2)}
+.mes-x{font-size:12px;color:var(--mute);margin-top:auto}
+
+/* histórico: tabela */
+.tbl{overflow-x:auto;margin:0 -20px;padding:0 20px}
+table{border-collapse:collapse;width:100%;font-size:14px;font-variant-numeric:tabular-nums}
+th{font-weight:500;color:var(--mute);font-size:11.5px;text-transform:uppercase;letter-spacing:.04em;text-align:right;padding:8px 10px;border-bottom:1px solid var(--line2);white-space:nowrap}
+td{padding:9px 10px;border-bottom:1px solid var(--line);white-space:nowrap;text-align:right;font-family:var(--f-num);font-size:15.5px}
+th:first-child,td:first-child,th.l,td.l{text-align:left}
+td:first-child{font-family:var(--f-body);font-size:14px;font-weight:600}
+td.l{font-family:var(--f-body);font-size:13px;color:var(--ink2)}
+td.z{color:#c9bfbf}
+td.t{font-weight:700}
+td.x{color:var(--mute)}
+tbody tr:hover td{background:var(--surface2)}
+tr.tot td{font-weight:700;background:var(--red-soft);border-bottom:0}
+
+/* participantes */
+.aviso{border-radius:12px;padding:10px 14px;font-size:14px;margin-bottom:14px}
+.aviso.ex{background:var(--warn-soft);color:#6b4700}
+.aviso.inf{background:var(--surface);border:1px solid var(--line);color:var(--ink2)}
+.aviso b{font-weight:600}
+.link{border:0;background:none;color:inherit;text-decoration:underline;text-underline-offset:3px;cursor:pointer;padding:0;font-weight:600}
+.funil{font-size:15.5px;color:var(--ink2);margin:0 0 14px;max-width:96ch}
+.funil b{color:var(--ink);font-family:var(--f-num);font-size:18px;font-weight:600}
+.mods{display:grid;grid-template-columns:repeat(auto-fit,minmax(176px,1fr));gap:12px;margin-bottom:16px}
+.mod{position:relative;background:var(--surface);border:2px solid var(--line);border-radius:var(--r);padding:14px 14px 12px;cursor:pointer;display:flex;flex-direction:column;gap:6px;min-width:0;transition:border-color .15s,box-shadow .15s,transform .15s}
+.mod:hover{border-color:var(--red-soft2);transform:translateY(-2px);box-shadow:var(--shadow)}
+.mod.on{border-color:var(--red);box-shadow:0 8px 22px rgba(204,23,25,.14)}
+.mod.vz .mod-t{opacity:.6}
+.mod-t{font-weight:600;font-size:15px;line-height:1.2;padding-right:28px}
+.mod-s{font-size:12px;color:var(--mute);line-height:1.25;min-height:30px}
+.mod-ck{position:absolute;right:9px;top:9px;width:24px;height:24px;border-radius:50%;border:2px solid var(--line2);background:var(--surface);display:grid;place-items:center;font-size:13px;line-height:1;color:transparent;cursor:pointer;padding:0}
+.mod.on .mod-ck{background:var(--red);border-color:var(--red);color:#fff}
+.mod-n{display:flex;align-items:baseline;gap:6px;flex-wrap:wrap}
+.mod-n b{font-family:var(--f-num);font-weight:700;font-size:36px;line-height:1.05}
+.mod-n span{font-size:12.5px;color:var(--mute)}
+.mod-in{display:flex;align-items:baseline;gap:6px}
+.mod-in input{width:100%;max-width:118px;border:1px solid var(--line2);border-radius:9px;padding:3px 8px;font-family:var(--f-num);font-weight:700;font-size:28px;line-height:1.15;background:var(--surface);-moz-appearance:textfield}
+.mod-in input::-webkit-outer-spin-button,.mod-in input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+.mod-in span{font-size:12.5px;color:var(--mute)}
+.mod-c{font-size:13px;color:var(--ink2)}
+.mod-o{display:flex;flex-wrap:wrap;gap:4px}
+.mod-b{height:6px;border-radius:99px;background:var(--line);overflow:hidden;margin-top:auto}
+.mod-b i{display:block;height:100%;background:var(--red);border-radius:99px;transition:width .3s}
+.mod-p{font-size:12px;color:var(--mute)}
+.vale{display:flex;gap:10px 22px;align-items:center;flex-wrap:wrap;border-radius:var(--r);padding:16px 22px;margin-bottom:16px;color:#fff;background:radial-gradient(120% 90% at 100% 0%,rgba(255,255,255,.18),transparent 55%),linear-gradient(140deg,#2f7d52,#174a2f);box-shadow:0 12px 28px rgba(23,74,47,.22)}
+.vale-n{font-family:var(--f-num);font-weight:700;font-size:58px;line-height:.95;white-space:nowrap}
+.vale-t{flex:1;min-width:240px}
+.vale-t b{display:block;font-size:19px;font-weight:600;line-height:1.25}
+.vale-t span{display:block;font-size:14.5px;opacity:.92;margin-top:3px}
+.vale.neutro{background:var(--surface);color:var(--ink2);border:1px dashed var(--line2);box-shadow:none;font-size:14.5px}
+.mapas{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px;align-items:start}
+.mapa{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:16px 18px 18px;box-shadow:var(--shadow);min-width:0}
+.mapa-h{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.mapa-h h3{font-size:16.5px}
+.mapa-x{border:0;background:none;color:var(--mute);font-size:22px;line-height:1;cursor:pointer;border-radius:6px;padding:0 6px}
+.mapa-x:hover{color:var(--red-ink)}
+.mapa-n{display:flex;align-items:baseline;gap:8px;margin-top:4px}
+.mapa-n b{font-family:var(--f-num);font-weight:700;font-size:50px;line-height:1}
+.mapa-n span{color:var(--ink2);font-size:14.5px}
+.mapa-c{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;margin:8px 0 14px;font-size:14px;color:var(--ink2)}
+.crowd{position:relative;line-height:0}
+.crowd canvas{display:block;width:100%}
+.crowd p{line-height:1.4;color:var(--mute);font-size:13.5px;padding:18px 0}
+.win{position:absolute;transform:translate(-50%,-50%);cursor:help}
+.win.pop{animation:pop .5s cubic-bezier(.2,1.5,.4,1) backwards}
+@keyframes pop{from{transform:translate(-50%,-50%) scale(.2);opacity:0}}
+.mapa{animation:surge .35s ease}
+.mod:active{transform:scale(.98)}
+.win::before{content:"";position:absolute;left:50%;top:50%;width:70%;aspect-ratio:1;border-radius:50%;transform:translate(-50%,-50%);animation:pulso 2.2s ease-out infinite}
+.win svg{position:relative;display:block;width:100%;height:100%;fill:var(--good);stroke:#fff;stroke-width:1.1;paint-order:stroke}
+@keyframes pulso{0%{box-shadow:0 0 0 0 rgba(30,138,76,.5)}100%{box-shadow:0 0 0 14px rgba(30,138,76,0)}}
+.drop{position:relative;border:2px dashed var(--red-soft2);background:linear-gradient(180deg,#fff,var(--red-soft));border-radius:18px;padding:38px 24px 30px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:10px;transition:border-color .2s,transform .2s,box-shadow .2s}
+.drop.over{border-color:var(--red);transform:scale(1.01);box-shadow:0 14px 34px rgba(204,23,25,.16)}
+.drop b{font-size:20px;font-weight:600}
+.drop p{max-width:62ch;color:var(--ink2)}
+.drop .cap{color:var(--mute)}
+.drop-b{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:4px}
+.cfict{display:flex;gap:12px;align-items:flex-start;background:var(--warn-soft);border:1px solid #ecd9a8;border-radius:var(--r);padding:12px 16px;margin-bottom:14px;color:#5c4510;font-size:14px;line-height:1.45}
+.cfict p{margin:0;max-width:92ch}
+.tagf{flex:none;background:#f1dca4;color:#5c4510;border-radius:999px;padding:3px 10px;font-size:12px;font-weight:600;white-space:nowrap}
+.ctools .tagf{margin-left:auto}
+.ct.lig{outline:2px solid #e2a100;outline-offset:1px}
+.cleg .ct:not(:first-child){margin-left:14px}
+.cleg{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:12px 0 0;font-size:12.5px;color:var(--mute)}
+.cleg .ct{width:22px;height:18px;flex:none;cursor:default}
+.drop-e{color:var(--red-ink);font-weight:600;min-height:20px}
+.drop-i{display:grid;grid-template-columns:repeat(3,18px);gap:5px;margin-bottom:6px}
+.drop-i i{width:18px;height:18px;border-radius:5px;background:var(--line2)}
+.drop-i i:nth-child(2),.drop-i i:nth-child(6){background:var(--good)}
+.drop-i i:nth-child(5){background:var(--red)}
+.drop-i i:nth-child(7){background:var(--ink2)}
+.btn-r{display:inline-flex;align-items:center;gap:8px;border-radius:999px;padding:10px 20px;background:linear-gradient(120deg,#d41b1e,#9a1114);color:#fff;font-weight:600;cursor:pointer;box-shadow:0 6px 16px rgba(204,23,25,.28);transition:transform .15s,box-shadow .15s}
+.btn-r:hover{transform:translateY(-2px);box-shadow:0 10px 22px rgba(204,23,25,.34)}
+.cmapcols{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:flex-end;margin-bottom:14px;padding:14px 18px}
+.cmapcols label{display:flex;flex-direction:column;gap:4px;font-size:12.5px;color:var(--mute)}
+.cmapcols label.ck{flex-direction:row;align-items:center;gap:7px;font-size:13.5px;color:var(--ink2);padding-bottom:8px}
+.cmapcols input[type=checkbox]{accent-color:var(--red);width:16px;height:16px}
+.cmapcols .inp{min-width:150px;max-width:220px}
+.cstats{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px;margin-bottom:14px}
+.cstat{display:flex;flex-direction:column;gap:2px;text-align:left;background:var(--surface);border:2px solid var(--line);border-radius:14px;padding:12px 14px;cursor:pointer;transition:border-color .15s,transform .15s,box-shadow .15s}
+.cstat:hover{transform:translateY(-2px);box-shadow:var(--shadow)}
+.cstat.on{border-color:var(--ink)}
+.cstat span{display:flex;align-items:center;gap:7px;font-size:13px;color:var(--ink2)}
+.cstat b{font-family:var(--f-num);font-weight:700;font-size:30px;line-height:1.05}
+.cstat small{font-size:12px;color:var(--mute)}
+.sw{width:13px;height:13px;border-radius:4px;flex:none}
+.cgrid2{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:14px;align-items:start}
+.ctools{display:flex;flex-wrap:wrap;gap:8px 10px;align-items:center;margin-bottom:12px;font-size:13.5px;color:var(--ink2)}
+.cgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(34px,1fr));gap:3px;max-height:640px;overflow:auto;padding:2px}
+.ct{height:24px;border-radius:5px;display:grid;place-items:center;font-family:var(--f-num);font-size:11.5px;font-weight:600;line-height:1;cursor:default;border:1px solid transparent;transition:transform .12s,opacity .2s,box-shadow .12s}
+.ct:hover{transform:scale(1.25);z-index:2;box-shadow:0 4px 12px rgba(29,29,27,.25)}
+.ct.s-disp{background:var(--good-soft);border-color:var(--good);color:var(--good);cursor:pointer}
+.ct.s-ativa{background:#efe9e9;color:#8d8383}
+.ct.s-cont{background:var(--ink2);color:#fff}
+.ct.s-exc{background:repeating-linear-gradient(135deg,#f3eeee 0 3px,#fff 3px 6px);color:#c2b8b8;text-decoration:line-through}
+.ct.s-fora{background:#fff;border-color:var(--line);color:#cfc6c6}
+.ct.minha{background:var(--red);border-color:var(--red);color:#fff}
+.ct.minha.s-cont{background:#7f0d10;border-color:#7f0d10}
+.ct.best{box-shadow:0 0 0 2px #fff,0 0 0 4px var(--good)}
+.ct.off{opacity:.13}
+.ct.pisca{animation:pisca 1.2s ease 2}
+@keyframes pisca{50%{transform:scale(1.6);box-shadow:0 0 0 3px #fff,0 0 0 6px var(--good)}}
+.crank h3{margin-bottom:4px}
+.crank ol{list-style:none;margin:10px 0 0;padding:0;display:flex;flex-direction:column;gap:6px}
+.crank button{width:100%;display:grid;grid-template-columns:34px minmax(0,1fr) auto;gap:10px;align-items:center;text-align:left;border:1px solid var(--line);background:var(--surface);border-radius:11px;padding:8px 10px;cursor:pointer;transition:border-color .15s,transform .15s,background .15s}
+.crank button:hover{border-color:var(--good);background:var(--good-soft);transform:translateX(3px)}
+.crank .pos{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-family:var(--f-num);font-weight:700;font-size:13px;background:var(--good-soft);color:var(--good)}
+.crank li:first-child .pos{background:var(--good);color:#fff}
+.crank .q{font-family:var(--f-num);font-weight:700;font-size:19px;line-height:1.1}
+.crank .q small{display:block;font-family:var(--f-body);font-weight:400;font-size:12px;color:var(--mute)}
+.crank .x{font-family:var(--f-num);font-weight:700;font-size:16px;color:var(--good)}
+.nota{color:var(--mute);font-size:12.5px;margin-top:14px;max-width:96ch}
+footer.wrap{color:var(--mute);font-size:12.5px;padding-bottom:40px}
+footer.wrap{margin-top:0}
+footer ul{margin:6px 0 0;padding-left:18px;max-width:110ch}
+footer li{margin-bottom:3px}
+footer b{color:var(--ink2);font-weight:600}
+
+@media (prefers-reduced-motion:no-preference){
+  .entra > *{animation:sobe .45s ease backwards}
+  .entra > *:nth-child(2){animation-delay:.04s}.entra > *:nth-child(3){animation-delay:.08s}.entra > *:nth-child(4){animation-delay:.12s}
+  .entra > *:nth-child(5){animation-delay:.16s}.entra > *:nth-child(6){animation-delay:.2s}.entra > *:nth-child(n+7){animation-delay:.24s}
+  @keyframes sobe{from{opacity:0;transform:translateY(8px)}}
+  .brow .bar i,.mod-b i{animation:enche .9s cubic-bezier(.2,.8,.2,1) backwards}
+  @keyframes enche{from{width:0}}
+}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+@media (max-width:980px){.cgrid2{grid-template-columns:minmax(0,1fr)}.top-in{grid-template-columns:minmax(0,1fr) auto}.tabs{grid-column:1/-1;grid-row:2;justify-self:stretch}.tabs button{flex:1;padding:8px 10px}}
+@media (max-width:1080px){
+  .band-main{grid-template-columns:auto minmax(0,1fr)}
+  .gk{grid-column:1/-1}
+}
+@media (max-width:760px){
+  .wrap,.top-in{padding-left:16px;padding-right:16px}
+  .band-main{grid-template-columns:minmax(0,1fr);gap:14px}
+  .gk{grid-template-columns:minmax(0,1fr)}
+  .gk div{display:grid;grid-template-columns:auto minmax(0,1fr);gap:0 12px;align-items:center}
+  .gk b{grid-row:1/3;font-size:32px}
+  .resumo{grid-template-columns:minmax(0,1fr)}
+  .blist{grid-template-columns:minmax(0,1fr)}
+  .mods{grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}
+  .top-in{grid-template-columns:minmax(0,1fr)}
+  .tabs{grid-row:3}
+  .vale-n{font-size:46px}
+  .filtros{width:100%}
+  .cgrid{grid-template-columns:repeat(auto-fill,minmax(30px,1fr));max-height:520px}
+  #fG{flex:1}
+}
+</style>
+</head>
+<body>
+<header class="top"><div class="top-in">
+  <div class="crumb"><i></i>Estudo de grupo</div>
+  <nav class="tabs" role="tablist" aria-label="Telas do estudo">
+    <span class="tabs-ind" id="tabInd"></span>
+    <button type="button" role="tab" id="tabH" aria-controls="pH" aria-selected="true">Histórico</button>
+    <button type="button" role="tab" id="tabP" aria-controls="pP" aria-selected="false">Participantes</button>
+    <button type="button" role="tab" id="tabC" aria-controls="pC" aria-selected="false">Mapa de cotas</button>
+  </nav>
+  <div class="filtros">
+    <div class="seg" id="fTipo" role="group" aria-label="Segmento"><button type="button" data-s="imovel">Imóvel</button><button type="button" data-s="veiculo">Veículo</button></div>
+    <button class="ico-btn" id="prevG" type="button" aria-label="Grupo anterior">‹</button>
+    <label class="sr" for="fG">Grupo</label>
+    <select class="inp" id="fG"></select>
+    <button class="ico-btn" id="nextG" type="button" aria-label="Próximo grupo">›</button>
+  </div>
+</div></header>
+
+<section class="band"><span class="blob b1"></span><span class="blob b2"></span><div class="wrap">
+  <div class="band-main">
+    <div class="gid"><span class="gid-l">Grupo</span><h1 class="gid-n" id="gNum">–</h1></div>
+    <div class="gmeta">
+      <div class="gchips" id="gChips"></div>
+      <div id="rail">
+        <div class="rail-t"><div class="rail-d" id="railD"></div><div class="rail-w" id="railW"></div></div>
+        <div class="rail-l"><span id="railA"></span><b id="railM"></b><span id="railB"></span></div>
+        <div class="rail-c" id="railC"></div>
+      </div>
+    </div>
+    <div class="gk" id="gK"></div>
+  </div>
+</div></section>
+
+<main class="wrap">
+  <section id="pH" role="tabpanel" aria-labelledby="tabH">
+    <div class="sec-h">
+      <div><h2>O que o grupo contemplou em 2026</h2><p id="hCap"></p></div>
+      <div class="seg" id="hView" role="group" aria-label="Como ver o histórico"><button type="button" data-v="fichas" class="on">Por assembleia</button><button type="button" data-v="tabela">Tabela</button></div>
+    </div>
+    <div class="card resumo" id="hRes"></div>
+    <div id="hFichas">
+      <div class="hl" id="hHl"></div>
+      <div class="leg" id="hLeg"></div>
+      <div class="meses entra" id="hMeses"></div>
+    </div>
+    <div class="card" id="hTabela" hidden>
+      <div class="sec-h" style="margin-bottom:8px"><h3>Assembleia por assembleia</h3><button class="btn-q" id="hCopy" type="button">Copiar tabela</button></div>
+      <div class="tbl"><table id="hTbl"></table></div>
+    </div>
+  </section>
+
+  <section id="pP" role="tabpanel" aria-labelledby="tabP" hidden>
+    <div class="sec-h">
+      <div><h2 id="pTit">Quem disputou cada modalidade</h2><p id="pSub"></p></div>
+      <label for="pMes">Assembleia <select class="inp" id="pMes"></select></label>
+    </div>
+    <div id="pCorpo">
+      <p class="funil" id="pFunil"></p>
+      <div class="mods entra" id="pMods"></div>
+      <div class="vale" id="pVale"></div>
+      <div class="mapas" id="pMapas"></div>
+      <p class="nota">Todos os mapas usam o mesmo tamanho de boneco, então a área de cada um mostra de verdade quanta gente disputou. No lance livre, cada boneco é uma oferta. Participantes e contempladas são os da assembleia realizada.</p>
+    </div>
+    <div class="vazio" id="pVazio" hidden></div>
+  </section>
+  <section id="pC" role="tabpanel" aria-labelledby="tabC" hidden>
+    <div class="sec-h">
+      <div><h2>Mapa de cotas do grupo</h2><p>As cotas disponíveis, as vendidas, as suas vendas e as já contempladas, lado a lado, para escolher onde uma cota nova disputa o sorteio com menos gente.</p></div>
+      <button class="btn-q" id="cTrocar" type="button" hidden>Trocar a base</button>
+    </div>
+    <div class="drop" id="cDrop" tabindex="0">
+      <div class="drop-i" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+      <b>Carregue a base de cotas deste grupo</b>
+      <p>Arraste aqui a planilha (Excel ou CSV) com uma linha por cota, ou copie as linhas no Excel e cole com Ctrl+V. Nada sai do seu computador.</p>
+      <label class="btn-r"><input type="file" id="cFile" accept=".xlsx,.xls,.xlsm,.csv,.txt" hidden>Escolher a planilha</label>
+      <p class="cap">O mapa procura as colunas de cota, situação, contemplação e corretor ou matrícula. Se os nomes forem outros, você escolhe depois de carregar.</p>
+      <p class="drop-e" id="cErro" role="alert"></p>
+      <div class="drop-b"><button class="btn-q" id="cVoltar" type="button">Ver com cotas fictícias</button><button class="btn-q" id="cRemover" type="button" hidden>Remover a base carregada</button></div>
+    </div>
+    <div id="cCorpo" hidden>
+      <div class="cfict" id="cFict" hidden><span class="tagf">Fictício</span><p><b>Cotas inventadas, só para analisarmos o modelo.</b> A posição de cada cota, as vendas e os corretores desta tela não são a situação real do grupo. Com a base do grupo carregada, o mapa passa a mostrar as cotas de verdade.</p></div>
+      <div class="vale" id="cVale"></div>
+      <div class="card cmapcols" id="cCols"></div>
+      <div class="cstats" id="cStats"></div>
+      <div class="cgrid2">
+        <div class="card">
+          <div class="ctools"><span>Somar à cota os números de</span><div class="seg" id="cCen" role="group" aria-label="Números somados à cota"><button type="button" data-c="cont">Só contempladas</button><button type="button" data-c="vagas">Contempladas e vagas</button></div><span class="tagf" id="cTagF" hidden>cotas fictícias</span></div>
+          <div class="ctools"><label for="cRegra">Se o número sorteado cai em cota que não concorre, leva</label><select class="inp" id="cRegra"><option value="acima">a próxima cota acima</option><option value="abaixo">a próxima cota abaixo</option><option value="perto">a cota mais próxima</option></select></div>
+          <div class="cgrid" id="cGrid"></div>
+          <p class="cleg"><i class="ct s-disp best" aria-hidden="true"></i>Contorno duplo: as melhores cotas da lista ao lado.<i class="ct s-cont lig" aria-hidden="true"></i>Contorno amarelo: números que passam para a cota apontada.</p>
+        </div>
+        <aside class="card crank" id="cRank"></aside>
+      </div>
+      <p class="nota" id="cNota"></p>
+    </div>
+  </section>
+</main>
+<div class="tip" id="tip" hidden></div>
+
+<footer class="wrap">
+  <b>De onde vêm os números</b>
+  <ul>
+    <li>Contemplações: resultados de assembleia da HS Consórcios (GDI), de janeiro a novembro de 2026. Cada cota do resultado conta como uma contemplação.</li>
+    <li>Nomes como são apresentados ao cliente. No relatório: Fidelidade 6 meses é "Fixo", Fidelidade 12 meses é "Seg. Fixo", Fixo Embutido é "Limitado" e Fidelidade 18 meses é "Fidelidade".</li>
+    <li>Prazo, assembleia atual e participantes do grupo: relatório "Grupos disponíveis para venda" de 21/11/2026.</li>
+    <li>Participantes de cada faixa: números da assembleia informados pela HS. Por enquanto, só o grupo 1160 em novembro de 2026.</li>
+  </ul>
+</footer>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+  <symbol id="boneco" viewBox="0 0 9 18"><circle cx="4.5" cy="3.1" r="2.7"/><path d="M0.6 10.4a3.9 3.9 0 0 1 7.8 0V16.6a1.2 1.2 0 0 1-1.2 1.2H1.8a1.2 1.2 0 0 1-1.2-1.2Z"/></symbol>
+</defs></svg>
+
+<script id="dados" type="application/json">__DADOS__</script>
+<script>
+(() => {
+'use strict';
+const $ = (q, r = document) => r.querySelector(q), $$ = (q, r = document) => [...r.querySelectorAll(q)];
+const NS = 'http://www.w3.org/2000/svg';
+const MES = ['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'];
+const MESL = ['Janeiro','Fevereiro','Março','Abril','Maio','Junho','Julho','Agosto','Setembro','Outubro','Novembro','Dezembro'];
+const SEG = {imovel: 'Imóvel', veiculo: 'Veículo'};
+// vetor do relatório: [ativa, excluída, fixo, seg. fixo, livre, limitado, fidelidade]
+const MODS = [
+  {k:'sorteio', i:0, nome:'Sorteio', curto:'Sorteio', em:'no Sorteio', sub:'todas as cotas ativas em dia', s:true},
+  {k:'fid6',  i:2, nome:'Fidelidade 6 meses', curto:'Fidelidade 6', em:'na Fidelidade 6 meses', sub:'6 parcelas pagas em sequência'},
+  {k:'fid12', i:3, nome:'Fidelidade 12 meses', curto:'Fidelidade 12', em:'na Fidelidade 12 meses', sub:'12 parcelas pagas em sequência'},
+  {k:'fid18', i:6, nome:'Fidelidade 18 meses', curto:'Fidelidade 18', em:'na Fidelidade 18 meses', sub:'18 parcelas pagas em sequência'},
+  {k:'emb',   i:5, nome:'Fixo Embutido', curto:'Fixo Embutido', em:'no Fixo Embutido', sub:'no relatório aparece como Limitado'},
+  {k:'livre', i:4, nome:'Lance Livre', curto:'Livre', em:'no Lance Livre', sub:'ganha a maior oferta'}
+];
+const MK = Object.fromEntries(MODS.map(m => [m.k, m]));
+
+const ymDiff = (a, b) => (+b.slice(0,4) * 12 + +b.slice(5,7)) - (+a.slice(0,4) * 12 + +a.slice(5,7));
+const ymAdd = (k, d) => { const t = +k.slice(0,4) * 12 + (+k.slice(5,7) - 1) + d; return `${Math.floor(t / 12)}-${String(t % 12 + 1).padStart(2, '0')}`; };
+const ymLbl = k => `${MES[+k.slice(5,7) - 1]}/${k.slice(2,4)}`;
+const nf = n => Math.round(n).toLocaleString('pt-BR');
+const nfd = (n, d = 1) => n.toLocaleString('pt-BR', {minimumFractionDigits: d, maximumFractionDigits: d});
+const avg = a => a.reduce((x, y) => x + y, 0) / a.length;
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const plural = (n, s, p) => `${nf(n)} ${n === 1 ? s : p}`;
+
+function el(tag, at, ...kids){
+  const e = document.createElement(tag);
+  for (const k in at){ const v = at[k]; if (v == null || v === false) continue;
+    if (k === 'class') e.className = v; else if (k === 'text') e.textContent = v;
+    else if (k.startsWith('on')) e.addEventListener(k.slice(2), v); else e.setAttribute(k, v === true ? '' : v); }
+  for (const c of kids) if (c != null) e.append(c);
+  return e;
+}
+function boneco(cls){ const s = document.createElementNS(NS, 'svg'); s.setAttribute('viewBox', '0 0 9 18'); if (cls) s.setAttribute('class', cls); const u = document.createElementNS(NS, 'use'); u.setAttribute('href', '#boneco'); s.append(u); return s; }
+
+/* ---------- dados ---------- */
+let ALL = [], BY = {};
+const S = {g: null, tab: 'h', view: 'fichas', hl: null};
+const cur = () => BY[S.g];
+const assAt = (G, ym) => G.info ? G.ass - ymDiff(ym, G.ref) : null;
+const restAt = (G, ym) => G.info ? G.rest + ymDiff(ym, G.ref) : null;
+function derive(G){
+  G.months = Object.keys(G.m).sort(); G.n = G.months.length; G.info = G.prazo != null;
+  const by = [0,0,0,0,0,0,0]; for (const k of G.months) G.m[k].forEach((v, j) => by[j] += v);
+  G.by = by; G.sort = by[0]; G.lance = by[2] + by[3] + by[4] + by[5] + by[6]; G.tot = G.sort + G.lance;
+  G.med = G.n ? G.tot / G.n : null;
+  const b = [], p = [];
+  for (const k of Object.keys(G.l)) for (const v of G.l[k]){ b.push(v); const r = restAt(G, k); if (r && r > 0) p.push(Math.min(100, v / r * 100)); }
+  G.lv = b; G.lvMed = b.length ? avg(b) : null; G.lvPct = p.length ? avg(p) : null;
+}
+function peersOf(G){
+  let list = ALL.filter(x => x.s === G.s && x.n > 0), label = `grupos de ${SEG[G.s].toLowerCase()}`;
+  if (G.info){ const same = list.filter(x => x.prazo === G.prazo); if (same.length >= 5){ list = same; label = `grupos de ${SEG[G.s].toLowerCase()} de ${G.prazo} meses`; } }
+  return {list, label};
+}
+
+/* ---------- guarda local (só o grupo e a aba abertos) ---------- */
+const LS = 'hs-estudo-grupo-v3';
+const store = {g: null, tab: 'p',
+  load(){ try { const o = JSON.parse(localStorage.getItem(LS) || '{}'); if (typeof o.g === 'string') this.g = o.g; if (o.tab === 'h' || o.tab === 'p' || o.tab === 'c') this.tab = o.tab; } catch (e) {} },
+  save(){ try { localStorage.setItem(LS, JSON.stringify({g: S.g, tab: S.tab})); } catch (e) {} }
+};
+
+/* ---------- interações ---------- */
+const calm = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+function countUp(node, to, fmt){
+  if (calm() || !isFinite(to) || to === 0){ node.textContent = fmt(to); return; }
+  const t0 = performance.now(), d = 700;
+  const step = t => { const k = Math.min(1, (t - t0) / d), e = 1 - Math.pow(1 - k, 3); node.textContent = fmt(k < 1 ? to * e : to); if (k < 1) requestAnimationFrame(step); };
+  node.textContent = fmt(0); requestAnimationFrame(step);
+}
+const tip = $('#tip');
+function showTip(x, y, kids){ tip.replaceChildren(...kids); tip.hidden = false; const w = tip.offsetWidth, h = tip.offsetHeight; tip.style.left = clamp(x - w / 2, 8, innerWidth - w - 8) + 'px'; tip.style.top = (y - h - 14 < 8 ? y + 18 : y - h - 14) + 'px'; }
+const hideTip = () => { tip.hidden = true; };
+
+/* ---------- faixa do grupo ---------- */
+function drawBand(){
+  const G = cur();
+  const gn = $('#gNum'); gn.textContent = G.g; gn.classList.remove('troca'); void gn.offsetWidth; gn.classList.add('troca');
+  const chip = (b, t) => el('span', null, b != null ? el('b', {text: b}) : null, b != null ? ' ' + t : t);
+  const chips = [chip(null, SEG[G.s])];
+  if (G.info) chips.push(chip(nf(G.prazo), 'meses de prazo'), chip(nf(G.part), 'participantes'), chip(G.ass + 'ª', `assembleia em ${ymLbl(G.ref)}`), chip(nf(G.rest), G.rest === 1 ? 'assembleia restante' : 'assembleias restantes'));
+  else chips.push(chip(null, 'prazo e participantes não informados'));
+  $('#gChips').replaceChildren(...chips);
+  $('#rail').hidden = !G.info;
+  if (G.info){
+    const pz = G.prazo;
+    $('#railD').style.width = clamp((G.ass - 1) / pz * 100, 0, 100) + '%';
+    const w = $('#railW');
+    if (G.n){ const a0 = Math.max(1, assAt(G, G.months[0])), a1 = assAt(G, G.months[G.n - 1]); w.hidden = false; w.style.left = (a0 - 1) / pz * 100 + '%'; w.style.width = Math.max(0.8, (a1 - a0 + 1) / pz * 100) + '%'; }
+    else w.hidden = true;
+    $('#railA').textContent = `início ${ymLbl(ymAdd(G.ref, -(G.ass - 1)))}`;
+    $('#railM').textContent = `${Math.round((G.ass - 1) / pz * 100)}% do prazo já rodou`;
+    $('#railB').textContent = `encerra ${ymLbl(ymAdd(G.ref, G.rest - 1))}`;
+    $('#railC').textContent = G.n ? `Em branco: assembleias deste estudo (${ymLbl(G.months[0])}${G.n > 1 ? ' a ' + ymLbl(G.months[G.n - 1]) : ''}).` : 'Grupo novo: ainda sem resultado de assembleia.';
+  }
+  const P = peersOf(G), rk = P.list.filter(x => x.med != null), pos = G.med != null && rk.includes(G) ? rk.filter(x => x.med > G.med).length + 1 : null;
+  const k = [
+    [G.tot, v => nf(v), 'contempladas em 2026', G.n ? `${G.sort} por sorteio e ${G.lance} por lance` : 'sem assembleia nos relatórios'],
+    [G.med, v => nfd(v), 'por assembleia, em média', pos ? `${pos}º entre ${rk.length} ${P.label}` : ''],
+    [G.lvMed, v => nfd(v, 0), 'parcelas no lance livre médio', G.lv.length ? `${plural(G.lv.length, 'lance', 'lances')}${G.lvPct != null ? `, ${nfd(G.lvPct, 0)}% do saldo` : ''}` : 'nenhum lance livre contemplou']
+  ];
+  $('#gK').replaceChildren(...k.map(x => { const b = el('b', {text: '–'}); if (x[0] != null) countUp(b, x[0], x[1]); return el('div', null, b, el('span', {text: x[2]}), x[3] ? el('small', {text: x[3]}) : null); }));
+}
+
+/* ---------- histórico ---------- */
+function drawHist(){
+  const G = cur(), res = $('#hRes');
+  $('#hCap').textContent = G.n ? `${plural(G.n, 'assembleia', 'assembleias')} com resultado, de ${ymLbl(G.months[0])} a ${ymLbl(G.months[G.n - 1])}. Os sorteios de cotas excluídas aparecem à parte e não entram nos totais.` : 'Este grupo ainda não tem resultado de assembleia nos relatórios de 2026.';
+  $('#hView').hidden = !G.n;
+  if (!G.n){ res.hidden = true; $('#hFichas').hidden = true; $('#hTabela').hidden = true; return; }
+  res.hidden = false;
+  // resumo
+  const split = el('div', {class: 'splitbar', role: 'img', 'aria-label': `${G.sort} por sorteio e ${G.lance} por lance`});
+  if (G.tot) split.append(el('i', {style: `width:${G.sort / G.tot * 100}%;background:var(--ink2)`}), el('i', {style: `width:${G.lance / G.tot * 100}%;background:var(--red)`}));
+  const left = el('div', {class: 'res-l'},
+    el('h3', {text: 'Sorteio e lance'}),
+    el('div', {class: 'duo'},
+      el('div', null, el('small', {text: 'Por sorteio'}), el('b', {text: nf(G.sort)}), el('span', {text: G.tot ? nfd(G.sort / G.tot * 100, 0) + '% das contempladas' : ''})),
+      el('div', null, el('small', {text: 'Por lance'}), el('b', {text: nf(G.lance)}), el('span', {text: G.tot ? nfd(G.lance / G.tot * 100, 0) + '% das contempladas' : ''}))),
+    split);
+  if (G.lv.length) left.append(el('h3', {text: 'Lance livre que contemplou', style: 'margin-top:6px'}),
+    el('div', {class: 'trio'},
+      el('div', null, el('small', {text: 'Menor'}), el('b', {text: nf(Math.min(...G.lv))})),
+      el('div', null, el('small', {text: 'Média'}), el('b', {text: nfd(G.lvMed, 0)})),
+      el('div', null, el('small', {text: 'Maior'}), el('b', {text: nf(Math.max(...G.lv))}))),
+    el('p', {class: 'cap', text: 'Em quantidade de parcelas ofertadas.'}));
+  const mx = Math.max(1, ...MODS.map(m => G.by[m.i]));
+  const list = el('div', {class: 'blist'});
+  for (const m of MODS){
+    const t = G.by[m.i], em = G.months.filter(k => G.m[k][m.i] > 0).length;
+    list.append(el('div', {class: 'brow' + (m.s ? ' s' : '') + (t ? '' : ' z'), 'data-k': m.k, role: 'button', tabindex: t ? 0 : null, onclick: () => { if (t) setHl(S.hl === m.k ? null : m.k); }, onkeydown: e => { if (t && (e.key === 'Enter' || e.key === ' ')){ e.preventDefault(); setHl(S.hl === m.k ? null : m.k); } }},
+      el('span', {class: 'nm', text: m.nome}), el('span', {class: 'vl', text: nf(t)}),
+      el('div', {class: 'bar'}, el('i', {style: `width:${t / mx * 100}%`})),
+      el('span', {class: 'st', text: t ? `contemplou em ${em} de ${plural(G.n, 'assembleia', 'assembleias')}` : 'nenhuma contemplação em 2026'})));
+  }
+  res.replaceChildren(left, el('div', null, el('h3', {text: 'Contempladas por modalidade'}), list,
+    G.by[1] ? el('p', {class: 'cap', style: 'margin-top:14px', text: `Fora dos totais: ${plural(G.by[1], 'sorteio de cota excluída', 'sorteios de cotas excluídas')} no período.`}) : null));
+  // fichas
+  $('#hLeg').replaceChildren(el('span', null, boneco('pp-s'), 'contemplada por sorteio'), el('span', null, boneco('pp-l'), 'contemplada por lance'));
+  const meses = $('#hMeses'); meses.replaceChildren();
+  const desc = G.months.slice().reverse();
+  desc.forEach((ym, idx) => {
+    const v = G.m[ym], so = v[0], la = v[2] + v[3] + v[4] + v[5] + v[6], t = so + la, a = assAt(G, ym);
+    const ppl = el('div', {class: 'mes-p', role: 'img', 'aria-label': `${so} por sorteio e ${la} por lance`});
+    for (let i = 0; i < so; i++) ppl.append(boneco('pp-s'));
+    for (let i = 0; i < la; i++) ppl.append(boneco('pp-l'));
+    const tags = el('div', {class: 'tags'});
+    for (const m of MODS) if (v[m.i]) tags.append(el('span', {class: 'tagm' + (m.s ? ' s' : ''), 'data-k': m.k}, m.curto, el('b', {text: nf(v[m.i])})));
+    const bids = (G.l[ym] || []).slice().sort((x, y) => x - y);
+    meses.append(el('article', {class: 'mes' + (idx === 0 ? ' ult' : ''), 'data-m': MODS.filter(m => v[m.i]).map(m => m.k).join(' ')},
+      el('div', {class: 'mes-h'}, el('b', {text: `${MESL[+ym.slice(5) - 1]} de ${ym.slice(0, 4)}`}), idx === 0 ? el('span', {class: 'pill r', text: 'última'}) : null),
+      el('div', {class: 'mes-a', text: a != null && a >= 1 ? `${a}ª assembleia do grupo` : 'assembleia do grupo'}),
+      el('div', {class: 'mes-n'}, el('b', {text: nf(t)}), el('span', {text: t === 1 ? 'cota contemplada' : 'cotas contempladas'})),
+      t ? ppl : null, tags,
+      bids.length ? el('p', {class: 'mes-l', text: `Lance livre de ${bids.length > 1 ? bids.slice(0, -1).join(', ') + ' e ' + bids[bids.length - 1] : bids[0]} parcelas`}) : null,
+      v[1] ? el('p', {class: 'mes-x', text: `Mais ${plural(v[1], 'sorteio de cota excluída', 'sorteios de cotas excluídas')}`}) : null));
+  });
+  // tabela
+  const tb = $('#hTbl'); tb.replaceChildren();
+  tb.append(el('thead', null, el('tr', null, el('th', {text: 'Assembleia'}), ...MODS.map(m => el('th', {text: m.curto})), el('th', {text: 'Total'}), el('th', {class: 'l', text: 'Lances livres (parcelas)'}), el('th', {text: 'Excluídas'}))));
+  const body = el('tbody');
+  for (const ym of desc){
+    const v = G.m[ym], a = assAt(G, ym), t = v[0] + v[2] + v[3] + v[4] + v[5] + v[6];
+    body.append(el('tr', null, el('td', {text: `${ymLbl(ym)}${a != null && a >= 1 ? ' · ' + a + 'ª' : ''}`}),
+      ...MODS.map(m => el('td', {class: v[m.i] ? '' : 'z', text: v[m.i] ? nf(v[m.i]) : '–'})),
+      el('td', {class: 't', text: nf(t)}), el('td', {class: 'l', text: (G.l[ym] || []).join(', ') || '–'}), el('td', {class: 'x', text: v[1] ? nf(v[1]) : '–'})));
+  }
+  body.append(el('tr', {class: 'tot'}, el('td', {text: 'Total de 2026'}), ...MODS.map(m => el('td', {text: nf(G.by[m.i])})), el('td', {text: nf(G.tot)}), el('td', {class: 'l', text: G.lv.length ? `média de ${nfd(G.lvMed, 0)}` : '–'}), el('td', {text: nf(G.by[1])})));
+  tb.append(body);
+  setHl(null);
+  setView(S.view);
+}
+function setHl(k){
+  S.hl = k; const G = cur();
+  $('#hHl').replaceChildren(el('span', {class: 'hl-l', text: 'Destacar'}), el('button', {type: 'button', class: 'chipb' + (k ? '' : ' on'), text: 'Todas', onclick: () => setHl(null)}),
+    ...MODS.filter(m => G.by[m.i] > 0).map(m => el('button', {type: 'button', class: 'chipb' + (k === m.k ? ' on' : ''), text: m.curto, onclick: () => setHl(k === m.k ? null : m.k)})));
+  $$('#hMeses .mes').forEach(c => { c.classList.toggle('dim', !!k && !c.dataset.m.split(' ').includes(k)); $$('.tagm', c).forEach(x => x.classList.toggle('hl', !!k && x.dataset.k === k)); });
+  $$('#hRes .brow').forEach(r => r.classList.toggle('sel', !!k && r.dataset.k === k));
+}
+function setView(v){
+  S.view = v; const G = cur();
+  $$('#hView button').forEach(b => b.classList.toggle('on', b.dataset.v === v));
+  $('#hFichas').hidden = !G.n || v !== 'fichas'; $('#hTabela').hidden = !G.n || v !== 'tabela';
+}
+$$('#hView button').forEach(b => b.addEventListener('click', () => setView(b.dataset.v)));
+$('#hCopy').addEventListener('click', async e => {
+  const rows = $$('#hTbl tr').map(tr => [...tr.children].map(c => c.textContent.replace(/^–$/, '0')).join('\t')), b = e.currentTarget;
+  try { await navigator.clipboard.writeText(rows.join('\n')); b.textContent = 'Tabela copiada'; } catch (err) { b.textContent = 'Não foi possível copiar'; }
+  setTimeout(() => { b.textContent = 'Copiar tabela'; }, 2200);
+});
+
+/* ---------- participantes por modalidade: números reais da assembleia ---------- */
+// quantos participaram de cada faixa, por grupo e assembleia (informado pela HS)
+const PART = {'1160': {'2026-11': {sorteio: 1738, fid6: 1725, fid12: 713, fid18: 327, livre: 80}}};
+const PT = {ym: null, pins: [], novo: 'todos'};
+const partOf = (G, ym) => (PART[G.g] || {})[ym] || null;
+const un = (k, n) => k === 'livre' ? (n === 1 ? 'oferta' : 'ofertas') : (n === 1 ? 'participante' : 'participantes');
+const cont = (G, ym) => Object.fromEntries(MODS.map(m => [m.k, G.m[ym] ? G.m[ym][m.i] : 0]));
+function defaultPins(){
+  const G = cur(), V = partOf(G, PT.ym) || {}, C = cont(G, PT.ym), ok = k => V[k] > 0 && C[k] > 0;
+  const second = ['fid18', 'fid12', 'fid6', 'emb', 'livre'].find(ok);
+  PT.pins = (V.sorteio > 0 ? ['sorteio'] : []).concat(second ? [second] : []);
+}
+function drawPart(){
+  const G = cur(), months = G.months.filter(k => partOf(G, k)).reverse();
+  $('#pCorpo').hidden = !months.length; $('#pVazio').hidden = !!months.length; $('#pMes').parentElement.hidden = months.length < 2;
+  if (!months.length){
+    $('#pTit').textContent = 'Quem disputa cada modalidade'; $('#pSub').textContent = '';
+    $('#pVazio').textContent = G.n ? `Ainda faltam os participantes de cada faixa nas assembleias do grupo ${G.g}. Assim que esses números entrarem, o mapa de pessoas aparece aqui.` : 'Este grupo ainda não tem assembleia nos relatórios de 2026.';
+    return;
+  }
+  if (!months.includes(PT.ym)){ PT.ym = months[0]; PT.novo = 'todos'; defaultPins(); }
+  const ym = PT.ym, V = partOf(G, ym), C = cont(G, ym), a = assAt(G, ym);
+  $('#pTit').textContent = `Quem disputou cada modalidade em ${MESL[+ym.slice(5) - 1].toLowerCase()} de ${ym.slice(0, 4)}`;
+  $('#pSub').textContent = `${a != null && a >= 1 ? a + 'ª assembleia do grupo. ' : ''}Clique nas modalidades para colocar os mapas lado a lado: cada boneco é um participante e, em verde, quem foi contemplado.`;
+  const sel = $('#pMes'); sel.replaceChildren(...months.map(k => el('option', {value: k, text: `${MESL[+k.slice(5) - 1].toLowerCase()} de ${k.slice(0, 4)}`}))); sel.value = ym;
+  // frase do funil
+  const fu = $('#pFunil'); fu.replaceChildren();
+  const fids = ['fid6', 'fid12', 'fid18'].filter(k => V[k] > 0);
+  if (V.sorteio > 0 && fids.length){
+    fu.append('Das ', el('b', {text: nf(V.sorteio)}), ' cotas que participaram do sorteio, ');
+    fids.forEach((k, i) => fu.append(el('b', {text: nf(V[k])}), ` ${i === 0 ? 'disputaram a' : 'a'} ${MK[k].nome}`, i === fids.length - 1 ? '.' : (i === fids.length - 2 ? ' e ' : ', ')));
+    fu.append(' A cada faixa, menos gente na disputa.');
+  }
+  // cartões das modalidades
+  const mods = MODS.filter(m => V[m.k] != null || C[m.k] > 0);
+  const odds = mods.filter(m => V[m.k] > 0 && C[m.k] > 0).map(m => ({k: m.k, r: V[m.k] / C[m.k]}));
+  const sorte = odds.filter(o => o.k !== 'livre'), best = sorte.length > 1 ? sorte.reduce((x, y) => y.r < x.r ? y : x) : null;
+  $('#pMods').replaceChildren(...mods.map(m => {
+    const p = V[m.k], c = C[m.k], pin = PT.pins.includes(m.k), top = best && best.k === m.k, base = m.s ? G.part : V.sorteio, sh = p && base ? clamp(p / base * 100, 0, 100) : 0;
+    return el('div', {class: 'mod' + (pin ? ' on' : '') + (p ? '' : ' vz'), onclick: () => togglePin(m.k)},
+      el('button', {class: 'mod-ck', type: 'button', 'aria-pressed': pin ? 'true' : 'false', 'aria-label': `Mostrar o mapa: ${m.nome}`, text: '✓', onclick: e => { e.stopPropagation(); togglePin(m.k); }}),
+      el('div', {class: 'mod-t', text: m.nome}), el('div', {class: 'mod-s', text: m.sub}),
+      el('div', {class: 'mod-n'}, el('b', {text: p != null ? nf(p) : '–'}), el('span', {text: p != null ? un(m.k, p) : 'sem número de participantes'})),
+      el('div', {class: 'mod-c', text: c ? `${plural(c, 'contemplada', 'contempladas')} na assembleia` : 'nenhuma contemplada na assembleia'}),
+      el('div', {class: 'mod-o'}, ...[p && c ? el('span', {class: 'pill ' + (top ? 'g' : 'n'), text: `1 a cada ${nf(Math.max(1, p / c))}`}) : null, top ? el('span', {class: 'pill g', text: 'menor disputa'}) : null].filter(Boolean)),
+      el('div', {class: 'mod-b'}, el('i', {style: `width:${sh}%`})),
+      el('div', {class: 'mod-p', text: !p || !base ? '\u00a0' : (m.s ? `${nfd(sh, 0)}% das cotas do grupo` : (m.k === 'livre' ? `equivale a ${nfd(sh, 0)}% do sorteio` : `${nfd(sh, 0)}% de quem está no sorteio`))}));
+  }));
+  // comparação entre as modalidades marcadas
+  const vale = $('#pVale'), act = odds.filter(o => PT.pins.includes(o.k));
+  if (act.length >= 2){
+    const b = act.reduce((x, y) => y.r < x.r ? y : x), w = act.reduce((x, y) => y.r > x.r ? y : x), f = w.r / b.r;
+    if (f >= 1.05){
+      const fx = f >= 10 ? nf(f) : nfd(f, 1).replace(',0', '');
+      vale.className = 'vale';
+      vale.replaceChildren(el('div', {class: 'vale-n', text: fx + '×'}), el('div', {class: 'vale-t'},
+        el('b', {text: `${MK[b.k].em.replace(/^n/, 'N')} a disputa foi ${fx} ${f >= 2 ? 'vezes' : 'vez'} menor que ${MK[w.k].em}.`}),
+        el('span', {text: `1 contemplada a cada ${nf(Math.max(1, b.r))} ${un(b.k, 2)}, contra 1 a cada ${nf(Math.max(1, w.r))} ${un(w.k, 2)}.`})));
+    } else { vale.className = 'vale neutro'; vale.textContent = 'Nesta assembleia, a disputa ficou praticamente igual entre as modalidades marcadas.'; }
+  } else { vale.className = 'vale neutro'; vale.textContent = PT.pins.length < 2 ? 'Marque duas ou mais modalidades para comparar a disputa lado a lado.' : 'Para comparar, as modalidades marcadas precisam ter participantes e contemplação nesta assembleia.'; }
+  drawMaps();
+}
+function togglePin(k){ const i = PT.pins.indexOf(k); if (i >= 0){ PT.pins.splice(i, 1); PT.novo = null; } else { PT.pins.push(k); PT.novo = k; } drawPart(); }
+function hash(s){ let h = 2166136261; for (let i = 0; i < s.length; i++){ h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; }
+function rng(seed){ let a = seed >>> 0; return () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+function drawMaps(){
+  const host = $('#pMapas'); if ($('#pP').hidden) return;
+  const G = cur(), V = partOf(G, PT.ym); if (!V) return;
+  const C = cont(G, PT.ym), pins = MODS.filter(m => PT.pins.includes(m.k));
+  host.replaceChildren();
+  if (!pins.length){ host.append(el('div', {class: 'vazio', text: 'Clique em uma modalidade acima para abrir o mapa de pessoas.'})); return; }
+  const crowds = [];
+  for (const m of pins){
+    const p = V[m.k] || 0, c = Math.min(C[m.k], p), crowd = el('div', {class: 'crowd'});
+    host.append(el('article', {class: 'mapa'},
+      el('div', {class: 'mapa-h'}, el('h3', {text: m.nome}), el('button', {class: 'mapa-x', type: 'button', 'aria-label': `Fechar o mapa: ${m.nome}`, text: '×', onclick: () => togglePin(m.k)})),
+      el('div', {class: 'mapa-n'}, (() => { const b = el('b', {text: nf(p)}); if (PT.novo === 'todos' || PT.novo === m.k) countUp(b, p, v => nf(v)); return b; })(), el('span', {text: `${un(m.k, p)} na disputa`})),
+      el('div', {class: 'mapa-c'}, C[m.k] ? `${plural(C[m.k], 'contemplada', 'contempladas')} em ${ymLbl(PT.ym)}` : `Nenhuma contemplada em ${ymLbl(PT.ym)}`,
+        p && C[m.k] ? el('span', {class: 'pill g', text: `1 a cada ${nf(Math.max(1, p / C[m.k]))}`}) : null),
+      crowd));
+    crowds.push({m, p, c, crowd});
+  }
+  const W = crowds[0].crowd.clientWidth || 300, nmax = Math.max(1, ...crowds.map(x => x.p));
+  const w = clamp(Math.floor(Math.sqrt(W * 400 / (1.7 * nmax))), 4, 18), cell = {w, h: Math.round(w * 1.7)};
+  for (const x of crowds){
+    if (!x.p){ x.crowd.append(el('p', {text: 'Sem o número de participantes desta modalidade nesta assembleia.'})); continue; }
+    const cw = x.crowd.clientWidth || W, per = Math.max(1, Math.floor(cw / cell.w)), rows = Math.ceil(x.p / per), H = rows * cell.h;
+    const cv = el('canvas', {role: 'img', 'aria-label': `Mapa com ${nf(x.p)} ${un(x.m.k, x.p)} na disputa e ${nf(x.c)} contempladas`});
+    const dpr = Math.min(2, window.devicePixelRatio || 1);
+    cv.width = Math.round(cw * dpr); cv.height = Math.round(H * dpr); cv.style.height = H + 'px';
+    const ctx = cv.getContext('2d'); ctx.scale(dpr, dpr);
+    const r = rng(hash(G.g + PT.ym + x.m.k)), wins = new Set();
+    while (wins.size < x.c) wins.add(Math.floor(r() * x.p));
+    const fw = cell.w * 0.74, hr = fw * 0.36, top = cell.h * 0.05, by = top + hr * 2 + cell.h * 0.03, bh = cell.h * 0.93 - by;
+    const paint = upTo => {
+      ctx.clearRect(0, 0, cw, H); ctx.fillStyle = '#e6aaaa'; ctx.beginPath();
+      const lim = Math.min(x.p, upTo * per);
+      for (let i = 0; i < lim; i++){
+        if (wins.has(i)) continue;
+        const cx = (i % per) * cell.w + cell.w / 2, y = Math.floor(i / per) * cell.h;
+        ctx.moveTo(cx + hr, y + top + hr); ctx.arc(cx, y + top + hr, hr, 0, 6.2832);
+        if (ctx.roundRect) ctx.roundRect(cx - fw / 2, y + by, fw, bh, [fw / 2, fw / 2, fw * 0.18, fw * 0.18]); else ctx.rect(cx - fw / 2, y + by, fw, bh);
+      }
+      ctx.fill();
+    };
+    x.crowd.append(cv);
+    const sz = clamp(cell.w * 2.1, 15, 28), anima = !calm() && (PT.novo === 'todos' || PT.novo === x.m.k);
+    const putWins = () => { for (const i of wins){
+      const wn = el('div', {class: 'win' + (anima ? ' pop' : ''), style: `left:${(i % per) * cell.w + cell.w / 2}px;top:${Math.floor(i / per) * cell.h + cell.h / 2}px;width:${sz * 0.56}px;height:${sz}px`}, boneco());
+      wn.addEventListener('pointerenter', e => showTip(e.clientX, e.clientY, [el('b', {text: 'Contemplada'}), ` por ${x.m.nome}`]));
+      wn.addEventListener('pointerleave', hideTip);
+      x.crowd.append(wn); } };
+    if (!anima){ paint(rows); putWins(); }
+    else { const t0 = performance.now(), d = 520; const step = t => { const k = Math.min(1, (t - t0) / d); paint(Math.ceil(rows * (1 - Math.pow(1 - k, 2)))); if (k < 1) requestAnimationFrame(step); else putWins(); }; requestAnimationFrame(step); }
+  }
+  PT.novo = null;
+}
+$('#pMes').addEventListener('change', e => { PT.ym = e.target.value; PT.novo = 'todos'; defaultPins(); drawPart(); });
+
+/* ---------- mapa de cotas (base carregada pelo usuário, fica só no navegador) ---------- */
+const LSC = 'hs-estudo-cotas-v1';
+const CT = {raw: null, head: [], cols: null, me: '', rule: 'acima', fora: true, excDisp: false, filt: null, model: null, fict: false, pedir: false, cen: 'cont'};
+const STN = {disp: ['Disponíveis', 'para vender agora', 'var(--good)'], ativa: ['Vendidas', 'ativas, disputam o sorteio', '#cfc6c6'], minha: ['Minhas vendas', 'do corretor escolhido', 'var(--red)'], cont: ['Contempladas', 'já saíram do sorteio', 'var(--ink2)'], exc: ['Excluídas', 'fora da disputa', 'repeating-linear-gradient(135deg,#d9cfcf 0 3px,#fff 3px 6px)']};
+const norm = s => String(s == null ? '' : s).normalize('NFD').replace(/[̀-ͯ]/g, '').toUpperCase().trim();
+function cotasAll(){ try { return JSON.parse(localStorage.getItem(LSC) || '{}') || {}; } catch (e) { return {}; } }
+function saveCotas(){
+  const all = cotasAll();
+  if (CT.raw && !CT.fict) all[S.g] = {head: CT.head, raw: CT.raw, cols: CT.cols, me: CT.me, rule: CT.rule, fora: CT.fora, excDisp: CT.excDisp}; else delete all[S.g];
+  try { localStorage.setItem(LSC, JSON.stringify(all)); } catch (e) {}
+}
+function loadCotas(){
+  const d = cotasAll()[S.g];
+  Object.assign(CT, {raw: null, head: [], cols: null, me: '', filt: null, model: null, fict: false, pedir: false, fora: true, excDisp: false});
+  if (d && Array.isArray(d.raw) && Array.isArray(d.head) && d.cols && typeof d.cols === 'object'){
+    CT.raw = d.raw.filter(Array.isArray); CT.head = d.head.map(String);
+    CT.cols = {}; for (const k of ['cota', 'grupo', 'sit', 'cont', 'quem']){ const v = +d.cols[k]; CT.cols[k] = Number.isInteger(v) && v >= 0 && v < CT.head.length ? v : -1; }
+    CT.me = String(d.me || ''); CT.rule = ['acima', 'abaixo', 'perto'].includes(d.rule) ? d.rule : 'acima'; CT.fora = d.fora !== false; CT.excDisp = !!d.excDisp;
+  }
+}
+function parseText(txt){
+  const lines = String(txt).replace(/\r/g, '').split('\n').filter(l => l.trim());
+  if (!lines.length) return [];
+  const d = ['\t', ';', ',', '|'].map(c => [c, lines.slice(0, 10).reduce((a, l) => a + l.split(c).length - 1, 0)]).sort((a, b) => b[1] - a[1])[0][0];
+  return lines.map(l => l.split(d).map(c => c.replace(/^"|"$/g, '').trim()));
+}
+function loadScript(src){ return new Promise((ok, bad) => { const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = () => bad(new Error('rede')); document.head.append(s); }); }
+async function readFile(f){
+  if (/\.(xlsx|xls|xlsm)$/i.test(f.name)){
+    if (!window.XLSX) await loadScript('https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js');
+    const wb = window.XLSX.read(await f.arrayBuffer(), {type: 'array'});
+    return window.XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], {header: 1, raw: false, defval: ''});
+  }
+  return parseText(await f.text());
+}
+function takeRows(rows){
+  rows = (rows || []).map(r => (Array.isArray(r) ? r : [r]).map(c => String(c == null ? '' : c).trim())).filter(r => r.some(c => c !== ''));
+  if (rows.length < 2) return 'Não encontrei linhas de cotas nessa base.';
+  const isH = c => c.length <= 32 && !/^\d/.test(c) && /COTA|SITUA|STATUS|CONTEMPL|GRUPO|MATR|CORRETOR|PONTO|VENDED/.test(norm(c));
+  let hi = -1, best = 0; rows.slice(0, 25).forEach((r, i) => { const k = r.filter(isH).length; if (k > best){ best = k; hi = i; } });
+  const width = Math.min(40, Math.max(...rows.map(r => r.length)));
+  const head = Array.from({length: width}, (_, i) => (hi >= 0 && rows[hi][i]) || `Coluna ${i + 1}`);
+  const body = rows.slice(hi + 1).map(r => r.slice(0, width));
+  const pick = (...res) => { for (const re of res){ const i = head.findIndex(h => re.test(norm(h))); if (i >= 0) return i; } return -1; };
+  const cols = {cota: pick(/^(N[RO.º°]*\s*(DA\s*)?)?COTA$/, /^COTA/, /COTA$/, /COTA/), grupo: pick(/GRUPO/), sit: pick(/^SITUA/, /SITUA|STATUS/, /^SIT/), cont: pick(/^CONTEMPL/, /CONTEMPL/), quem: pick(/MATR/, /CORRETOR/, /PONTO/, /VENDED|REPRES|PARCEIRO/)};
+  if (cols.cota < 0) cols.cota = 0;
+  if (!body.some(r => cotaNum(r[cols.cota]))) return 'Não achei o número das cotas nessa base. Confira se há uma coluna de cota.';
+  Object.assign(CT, {head, raw: body, cols, me: '', filt: null, fict: false, pedir: false, fora: true, excDisp: false});
+  return null;
+}
+/* base fictícia: só para analisar o modelo enquanto a base real do grupo não é carregada */
+const FICT_ME = 'Minha matrícula';
+function fictBase(G){
+  const r = rng(hash('cotas-ficticias-' + G.g)), N = clamp(G.part || 1000, 200, 6000);
+  const pp = PART[G.g], ps = pp ? pp[Object.keys(pp).sort().pop()].sorteio : null;
+  const antes = G.info && G.n ? Math.max(0, assAt(G, G.months[0]) - 1) : 0;
+  let nCont = Math.min(Math.round(N * .4), G.tot + Math.round(antes * (G.med || 3) * .9));
+  let nComp = ps ? Math.min(ps, N - nCont - 20) : Math.max(30, Math.round(N * (.45 + .35 * r())) - nCont);
+  let nExc = Math.round((nComp + nCont) * (.08 + .08 * r()));
+  if (nComp + nCont + nExc > N - 10) nExc = Math.max(0, N - 10 - nComp - nCont);
+  const nDisp = N - nComp - nCont - nExc, st = new Array(N + 1).fill('Ativa');
+  for (let done = 0, guard = 0; done < nDisp && guard < 200000; guard++){
+    const len = r() < .07 ? 5 + Math.floor(r() * 8) : 1 + Math.floor(r() * r() * 4), a = 1 + Math.floor(r() * N);
+    for (let n = a; n < a + len && n <= N && done < nDisp; n++) if (st[n] === 'Ativa'){ st[n] = 'Disponível'; done++; }
+  }
+  const vend = []; for (let n = 1; n <= N; n++) if (st[n] === 'Ativa') vend.push(n);
+  for (let i = vend.length - 1; i > 0; i--){ const j = Math.floor(r() * (i + 1)); [vend[i], vend[j]] = [vend[j], vend[i]]; }
+  const mc = (y, m) => ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'][m - 1] + '/' + String(y).slice(2);
+  const datas = []; for (const k of G.months){ const q = G.m[k].reduce((a, v, j) => a + (j === 1 ? 0 : v), 0); for (let i = 0; i < q; i++) datas.push(mc(+k.slice(0, 4), +k.slice(5))); }
+  const y0 = G.n ? +G.months[0].slice(0, 4) : 2026, m0 = G.n ? +G.months[0].slice(5) : 1, quando = {};
+  vend.slice(0, nCont).forEach((n, i) => { st[n] = 'Contemplada'; if (i < datas.length) quando[n] = datas[i]; else { const d = 1 + Math.floor(r() * Math.max(1, antes)), mm = y0 * 12 + m0 - 1 - d; quando[n] = mc(Math.floor(mm / 12), mm % 12 + 1); } });
+  vend.slice(nCont, nCont + nExc).forEach(n => { st[n] = 'Excluída'; });
+  const quem = [[FICT_ME, .08], ['Corretor A', .27], ['Corretor B', .22], ['Corretor C', .18], ['Corretor D', .14], ['Corretor E', .11]];
+  const sorteia = () => { let x = r(); for (const q of quem){ if ((x -= q[1]) <= 0) return q[0]; } return quem[1][0]; };
+  const rows = []; let who = sorteia();
+  for (let n = 1; n <= N; n++){
+    const vendida = st[n] !== 'Disponível';
+    if (vendida && r() < .3) who = sorteia();
+    rows.push([G.g, String(n).padStart(4, '0'), st[n], quando[n] || '', vendida ? who : '']);
+  }
+  Object.assign(CT, {fict: true, raw: rows, head: ['Grupo', 'Cota', 'Situação', 'Contemplação', 'Corretor'], cols: {cota: 1, grupo: 0, sit: 2, cont: 3, quem: 4}, me: FICT_ME, fora: true, excDisp: false, filt: null, real: !!ps});
+}
+function cotaNum(v){ let s = String(v == null ? '' : v); if (s.includes('/')) s = s.split('/').pop(); const m = s.match(/\d+/); return m ? +m[0] : null; }
+function classify(sit, cont){
+  const s = norm(sit), k = norm(cont);
+  if (/EXC|CANC|DESIST|INATIV/.test(s)) return 'exc';
+  if ((/CONTEMPL/.test(s) && !/NAO|SEM/.test(s)) || (k && !/^(N|NAO|0|-|FALSE|F|NULL)$/.test(k) && !/NAO/.test(k))) return 'cont';
+  if (/VAG|DISPON|LIVRE|ABERT|A VENDER|NAO VEND/.test(s)) return 'disp';
+  return 'ativa';
+}
+function buildCotas(){
+  const G = cur(), c = CT.cols, me = norm(CT.me), rank = {ativa: 4, cont: 3, disp: 2, exc: 1};
+  let rows = CT.raw;
+  if (c.grupo >= 0){
+    const gOf = r => { const v = String(r[c.grupo] || ''), part = c.grupo === c.cota ? (v.includes('/') ? v.split('/')[0] : '') : v, m = part.match(/\d+/); return m ? +m[0] : null; };
+    const f = rows.filter(r => gOf(r) === +G.g); if (f.length) rows = f;
+  }
+  const by = new Map(), quem = new Map(); let maxN = 0;
+  for (const r of rows){
+    const n = cotaNum(r[c.cota]); if (!n || n > 20000) continue;
+    const who = c.quem >= 0 ? String(r[c.quem] || '').trim() : '';
+    let st = classify(c.sit >= 0 ? r[c.sit] : '', c.cont >= 0 ? r[c.cont] : '');
+    if (who && st !== 'disp') quem.set(who, (quem.get(who) || 0) + 1);
+    if (st === 'exc' && CT.excDisp) st = 'disp';
+    const a = by.get(n);
+    if (!a || rank[st] > rank[a.st]) by.set(n, {st, who, minha: !!me && st !== 'disp' && norm(who) === me});
+    if (n > maxN) maxN = n;
+  }
+  const N = Math.max(G.part || 0, maxN), cells = new Array(N + 1);
+  for (let n = 1; n <= N; n++) cells[n] = by.get(n) || {st: CT.fora ? 'disp' : 'fora', who: '', minha: false, fora: true};
+  const runs = comp => { const b = new Int32Array(N + 2), a = new Int32Array(N + 2);
+    for (let n = 1, run = 0; n <= N; n++){ b[n] = run; run = comp(n) ? 0 : run + 1; }
+    for (let n = N, run = 0; n >= 1; n--){ a[n] = run; run = comp(n) ? 0 : run + 1; }
+    return [b, a]; };
+  const pegaDe = (b, a, n) => CT.rule === 'acima' ? 1 + b[n] : CT.rule === 'abaixo' ? 1 + a[n] : 1 + Math.ceil(b[n] / 2) + Math.floor(a[n] / 2);
+  // duas situações: com as vagas (hoje só as vendidas ativas disputam) e só com as contempladas (vaga e excluída podem voltar a disputar)
+  const compV = n => cells[n].st === 'ativa', compC = n => cells[n].st !== 'cont', vag = CT.cen === 'vagas';
+  const [bV, aV] = runs(compV), [bC, aC] = runs(compC);
+  const cnt = {disp: 0, ativa: 0, minha: 0, cont: 0, exc: 0, fora: 0}; let nComp = 0;
+  for (let n = 1; n <= N; n++){
+    const x = cells[n]; cnt[x.st]++; if (x.minha) cnt.minha++; if (compV(n)) nComp++;
+    x.pv = pegaDe(bV, aV, n); x.pc = pegaDe(bC, aC, n); x.pega = vag ? x.pv : x.pc;
+  }
+  const disp = [];
+  if (vag){ let bi = 0;   // a melhor de cada bloco sem disputa
+    for (let n = 1; n <= N; n++){
+      if (compV(n)){ bi = 0; continue; }
+      if (cells[n].st !== 'disp') continue;
+      if (!bi){ disp.push(n); bi = disp.length; } else if (cells[n].pv > cells[disp[bi - 1]].pv) disp[bi - 1] = n;
+    }
+  } else for (let n = 1; n <= N; n++) if (cells[n].st === 'disp' && cells[n].pc >= 2) disp.push(n);
+  disp.sort((a, b) => cells[b].pega - cells[a].pega || (vag ? cells[b].pc - cells[a].pc : cells[b].pv - cells[a].pv) || a - b);
+  CT.model = {N, cells, cnt, nComp, b: vag ? bV : bC, a: vag ? aV : aC, rank: disp.slice(0, 12), linhas: rows.length, quem: [...quem.entries()].sort((a, b) => b[1] - a[1]).slice(0, 400)};
+}
+// números que passam para a cota n na situação e na regra escolhidas
+function pegos(n){
+  const M = CT.model, b = M.b[n], a = M.a[n], out = [];
+  const nb = CT.rule === 'acima' ? b : CT.rule === 'abaixo' ? 0 : Math.ceil(b / 2), na = CT.rule === 'abaixo' ? a : CT.rule === 'acima' ? 0 : Math.floor(a / 2);
+  for (let i = 1; i <= nb; i++) out.push(n - i);
+  for (let i = 1; i <= na; i++) out.push(n + i);
+  return out;
+}
+let ligN = 0;
+function marca(n){
+  if (n === ligN) return; ligN = n;
+  const g = $('#cGrid'); for (const d of g.querySelectorAll('.lig')) d.classList.remove('lig');
+  if (n) for (const k of pegos(n)){ const d = g.children[k - 1]; if (d) d.classList.add('lig'); }
+}
+function drawCotas(){
+  if (!CT.raw && !CT.pedir) fictBase(cur());
+  const has = !!CT.raw && !CT.pedir;
+  $('#cDrop').hidden = has; $('#cCorpo').hidden = !has; $('#cTrocar').hidden = !has;
+  $('#cTrocar').textContent = CT.fict ? 'Carregar a base do grupo' : 'Trocar a base';
+  $('#cFict').hidden = !CT.fict; $('#cTagF').hidden = !CT.fict;
+  $('#cVoltar').textContent = CT.fict || !CT.raw ? 'Ver com cotas fictícias' : 'Voltar para a base carregada'; $('#cRemover').hidden = CT.fict || !CT.raw;
+  if (!has) return;
+  buildCotas();
+  const M = CT.model, G = cur(), c = CT.cols;
+  // colunas e opções
+  const sel = (role, label) => { const s = el('select', {class: 'inp', id: 'cc-' + role}, el('option', {value: -1, text: 'não tem'}), ...CT.head.map((h, i) => el('option', {value: i, text: h})));
+    s.value = String(c[role]); s.addEventListener('change', () => { c[role] = +s.value; if (role === 'quem') CT.me = ''; saveCotas(); drawCotas(); }); return el('label', null, label, s); };
+  const ck = (key, label) => { const i = el('input', {type: 'checkbox', id: 'ck-' + key}); i.checked = CT[key]; i.addEventListener('change', () => { CT[key] = i.checked; saveCotas(); drawCotas(); }); return el('label', {class: 'ck'}, i, label); };
+  const kids = CT.fict ? [] : [sel('cota', 'Coluna da cota'), sel('sit', 'Coluna da situação'), sel('cont', 'Coluna da contemplação'), sel('quem', 'Coluna do corretor ou matrícula')];
+  if (c.quem >= 0 && M.quem.length){
+    const ms = el('select', {class: 'inp', id: 'cMe'}, el('option', {value: '', text: 'escolha'}), ...M.quem.map(q => el('option', {value: q[0], text: `${q[0]} (${nf(q[1])})`})));
+    ms.value = CT.me; ms.addEventListener('change', () => { CT.me = ms.value; saveCotas(); drawCotas(); });
+    kids.push(el('label', null, 'Minhas vendas são de', ms));
+  }
+  if (!CT.fict) kids.push(ck('fora', 'Cota fora da base conta como disponível'));
+  kids.push(ck('excDisp', 'Excluída conta como disponível'));
+  $('#cCols').replaceChildren(...kids);
+  // contadores, que também filtram o mapa
+  const keys = ['disp', 'ativa'].concat(CT.me ? ['minha'] : [], ['cont', 'exc']);
+  if (CT.filt && !keys.includes(CT.filt)) CT.filt = null;
+  $('#cStats').replaceChildren(...keys.map(k => el('button', {type: 'button', class: 'cstat' + (CT.filt === k ? ' on' : ''), 'aria-pressed': CT.filt === k ? 'true' : 'false', onclick: () => { CT.filt = CT.filt === k ? null : k; drawCotas(); }},
+    el('span', null, el('i', {class: 'sw', style: `background:${STN[k][2]}`}), STN[k][0]), el('b', {text: nf(M.cnt[k])}), el('small', {text: STN[k][1]}))));
+  // mapa
+  const tops = new Set(M.rank), frag = document.createDocumentFragment();
+  for (let n = 1; n <= M.N; n++){
+    const x = M.cells[n], on = !CT.filt || (CT.filt === 'minha' ? x.minha : x.st === CT.filt);
+    const d = document.createElement('div');
+    d.className = `ct s-${x.st}${x.minha ? ' minha' : ''}${tops.has(n) ? ' best' : ''}${on ? '' : ' off'}`; d.dataset.n = n; d.textContent = n;
+    frag.append(d);
+  }
+  $('#cGrid').replaceChildren(frag); ligN = 0;
+  $('#cRegra').value = CT.rule;
+  for (const bt of $('#cCen').children){ const on = bt.dataset.c === CT.cen; bt.classList.toggle('on', on); bt.setAttribute('aria-pressed', on ? 'true' : 'false'); }
+  // melhores posições
+  const rk = $('#cRank');
+  const vag = CT.cen === 'vagas', t0 = M.rank[0], x0 = t0 && M.cells[t0], vale = $('#cVale');
+  if (x0 && x0.pega >= 2){
+    const k = x0.pega - 1;
+    vale.className = 'vale';
+    vale.replaceChildren(el('div', {class: 'vale-n', text: nf(x0.pega) + '×'}), el('div', {class: 'vale-t'},
+      el('b', {text: vag ? `Hoje a cota ${t0} concorre com ${nf(x0.pega)} números: o dela e mais ${nf(k)} de vagas e contempladas ao lado.`
+        : `A cota ${t0} concorre com ${nf(x0.pega)} números: o dela e ${k === 1 ? 'o da contemplada' : `os de ${nf(k)} contempladas`} ao lado.`}),
+      el('span', {text: vag ? `Vale enquanto as vagas ao lado não forem vendidas: cada vaga vendida volta a disputar o próprio número. Contando só as contempladas, ${x0.pc >= 2 ? `ficam ${nf(x0.pc)} números` : 'fica só o número dela'}.`
+        : `São ${nf(x0.pega)} chances em ${nf(M.N)} no sorteio, contra 1 em ${nf(M.N)} de uma cota sem contemplada ao lado. Contemplada não volta a concorrer, então essa vantagem fica.`})));
+  } else { vale.className = 'vale neutro'; vale.replaceChildren(M.cnt.disp ? (vag ? 'Nesta situação, toda cota disponível concorre só com o próprio número.' : 'Nenhuma cota disponível está encostada em uma contemplada: contando só as contempladas, toda cota nova concorre com o próprio número.') : 'Não há cota disponível nesta base.'); }
+  rk.replaceChildren(el('h3', {text: 'Melhores cotas para vender'}), el('p', {class: 'cap', text: vag
+    ? 'A melhor disponível de cada bloco sem disputa hoje. Parte dessa vantagem some quando as vagas ao lado forem vendidas.'
+    : 'Disponíveis encostadas em contempladas. O número da contemplada passa para a vizinha e não volta a ser disputado.'}));
+  if (M.rank.length) rk.append(el('ol', null, ...M.rank.map((n, i) => el('li', null, el('button', {type: 'button', onclick: () => focoCota(n)},
+    el('span', {class: 'pos', text: i + 1}), el('span', {class: 'q'}, `Cota ${n}`, el('small', {text: vag ? `só com contempladas: ${nf(M.cells[n].pc)}` : `contando as vagas: ${nf(M.cells[n].pv)}`})), el('span', {class: 'x', text: nf(M.cells[n].pega) + '×'}))))));
+  else rk.append(el('p', {class: 'vazio', style: 'margin-top:12px', text: M.cnt.disp ? 'Nenhuma cota disponível encostada em contemplada. Veja em "Contempladas e vagas".' : 'Nenhuma cota disponível nesta base.'}));
+  const cauda = 'Em "Só contempladas", vagas e excluídas contam como cotas que ainda podem ser vendidas ou reativadas. A regra do sorteio vem do regulamento: confira a opção escolhida acima do mapa.';
+  if (CT.fict) $('#cNota').textContent = `Base fictícia do grupo ${G.g}: ${nf(M.N)} cotas com posição, vendas e corretores inventados. ${CT.real ? `Só o total de cotas e as ${nf(M.nComp)} cotas no sorteio seguem o grupo.` : 'Só o total de cotas segue o grupo.'} ${cauda}`;
+  else $('#cNota').textContent = `Base do grupo ${G.g}: ${plural(M.linhas, 'linha lida', 'linhas lidas')}, cotas de 1 a ${nf(M.N)}. Hoje disputam o sorteio as ${nf(M.nComp)} cotas vendidas e ainda não contempladas. ${cauda}`;
+}
+function focoCota(n){ const d = $(`#cGrid .ct[data-n="${n}"]`); if (!d) return; if (CT.filt && CT.filt !== 'disp'){ CT.filt = null; drawCotas(); return focoCota(n); } d.scrollIntoView({block: 'center', behavior: calm() ? 'auto' : 'smooth'}); d.classList.remove('pisca'); void d.offsetWidth; d.classList.add('pisca'); marca(n); }
+function dicaCota(e){
+  const d = e.target.closest('.ct'); if (!d || !CT.model){ hideTip(); return; }
+  const n = +d.dataset.n, x = CT.model.cells[n], M = CT.model, kids = [el('b', {text: `Cota ${n}`})];
+  const duas = ` Concorre com ${plural(x.pc, 'número', 'números')} contando só as contempladas e com ${nf(x.pv)} contando também as vagas.`;
+  if (x.st === 'disp') kids.push(` disponível${x.fora ? ' (não aparece na base)' : ''}.${duas}`);
+  else if (x.st === 'ativa') kids.push(` vendida${x.who ? ' por ' + x.who : ''}.${duas}`);
+  else if (x.st === 'cont') kids.push(` já contemplada${x.who ? ', venda de ' + x.who : ''}.`);
+  else if (x.st === 'exc') kids.push(' excluída.');
+  else kids.push(' não aparece na base.');
+  marca(x.st === 'disp' || x.st === 'ativa' ? n : 0);
+  const b = d.getBoundingClientRect(); showTip(b.left + b.width / 2, b.top, kids);
+}
+$('#cGrid').addEventListener('pointermove', dicaCota);
+$('#cGrid').addEventListener('click', dicaCota);
+$('#cGrid').addEventListener('pointerleave', () => { hideTip(); marca(0); });
+$('#cCen').addEventListener('click', e => { const bt = e.target.closest('button[data-c]'); if (!bt || bt.dataset.c === CT.cen) return; CT.cen = bt.dataset.c; drawCotas(); });
+$('#cGrid').addEventListener('scroll', hideTip);
+$('#cRegra').addEventListener('change', e => { CT.rule = e.target.value; saveCotas(); drawCotas(); });
+async function importCotas(getRows){
+  const err = $('#cErro'); err.textContent = 'Lendo a base…';
+  try { const e = takeRows(await getRows()); if (e){ err.textContent = e; return; } err.textContent = ''; saveCotas(); drawCotas(); }
+  catch (ex){ err.textContent = 'Não consegui ler esse arquivo. Se for Excel, confira a internet (o leitor de Excel é baixado na hora) ou salve a planilha como CSV.'; }
+}
+$('#cFile').addEventListener('change', e => { const f = e.target.files[0]; e.target.value = ''; if (f) importCotas(() => readFile(f)); });
+const drop = $('#cDrop');
+drop.addEventListener('dragover', e => { e.preventDefault(); drop.classList.add('over'); });
+drop.addEventListener('dragleave', () => drop.classList.remove('over'));
+drop.addEventListener('drop', e => { e.preventDefault(); drop.classList.remove('over'); const f = e.dataTransfer.files[0]; if (f) importCotas(() => readFile(f)); });
+document.addEventListener('paste', e => { if (S.tab !== 'c' || !CT.pedir) return; const txt = e.clipboardData && e.clipboardData.getData('text/plain'); if (txt && txt.includes('\n')){ e.preventDefault(); importCotas(async () => parseText(txt)); } });
+$('#cTrocar').addEventListener('click', () => { CT.pedir = true; $('#cErro').textContent = ''; drawCotas(); });
+$('#cVoltar').addEventListener('click', () => { CT.pedir = false; drawCotas(); });
+$('#cRemover').addEventListener('click', () => { CT.raw = null; CT.model = null; CT.fict = false; CT.pedir = false; saveCotas(); drawCotas(); });
+
+/* ---------- abas e seleção ---------- */
+const TABS = {h: ['tabH', 'pH'], p: ['tabP', 'pP'], c: ['tabC', 'pC']};
+function moveInd(){ const b = $('#' + TABS[S.tab][0]), i = $('#tabInd'); i.style.width = b.offsetWidth + 'px'; i.style.transform = `translateX(${b.offsetLeft}px)`; }
+function setTab(t){
+  if (!TABS[t]) t = 'h';
+  const mudou = S.tab !== t; S.tab = t;
+  for (const k in TABS){ $('#' + TABS[k][0]).setAttribute('aria-selected', k === t ? 'true' : 'false'); const p = $('#' + TABS[k][1]); p.hidden = k !== t; if (k === t && mudou){ p.classList.remove('surge'); void p.offsetWidth; p.classList.add('surge'); } }
+  moveInd();
+  if (t === 'p'){ PT.novo = 'todos'; drawMaps(); }
+  if (t === 'c') drawCotas();
+  store.save();
+}
+for (const k in TABS) $('#' + TABS[k][0]).addEventListener('click', () => setTab(k));
+function fillGroups(seg){
+  $$('#fTipo button').forEach(b => b.classList.toggle('on', b.dataset.s === seg));
+  $('#fG').replaceChildren(...ALL.filter(G => G.s === seg).map(G => el('option', {value: G.g, text: G.g})));
+}
+function selectGroup(g){
+  const G = BY[g]; if (!G) return;
+  S.g = g; fillGroups(G.s); $('#fG').value = g;
+  drawBand(); drawHist();
+  PT.ym = null; drawPart();
+  loadCotas(); if (S.tab === 'c') drawCotas();
+  store.save();
+}
+$('#fG').addEventListener('change', e => selectGroup(e.target.value));
+$$('#fTipo button').forEach(b => b.addEventListener('click', () => { if (cur().s === b.dataset.s) return; const l = ALL.filter(G => G.s === b.dataset.s); selectGroup((l.find(G => G.n > 0) || l[0]).g); }));
+function stepGroup(d){ const G = cur(), l = ALL.filter(x => x.s === G.s), i = l.indexOf(G); selectGroup(l[(i + d + l.length) % l.length].g); }
+$('#prevG').addEventListener('click', () => stepGroup(-1));
+$('#nextG').addEventListener('click', () => stepGroup(1));
+let rz = null;
+window.addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() => { moveInd(); drawMaps(); }, 150); });
+
+/* ---------- início ---------- */
+ALL = JSON.parse($('#dados').textContent);
+for (const G of ALL){ derive(G); BY[G.g] = G; }
+store.load();
+selectGroup(BY[store.g] ? store.g : (BY['1160'] ? '1160' : ALL[0].g));
+S.tab = null; setTab(store.tab);
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(moveInd);
+})();
+</script>
+</body>
+</html>

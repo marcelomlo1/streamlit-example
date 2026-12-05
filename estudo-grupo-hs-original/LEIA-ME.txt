@@ -1,0 +1,64 @@
+ESTUDO DE GRUPO HS
+==================
+
+Estudo de Grupo HS.html
+    Arquivo pronto. Abra direto no navegador; não precisa instalar nada.
+    Tela 1: histórico de contemplações do grupo (por assembleia e em tabela).
+    Tela 2: participantes por modalidade, com o mapa de pessoas lado a lado.
+    Tela 3: mapa de cotas (disponíveis, vendidas, minhas vendas, contempladas
+    e excluídas) com as melhores cotas para vender.
+
+fonte/estudo.html
+    A página (visual e lógica), sem os dados. É o modelo.
+
+fonte/dados.json
+    Contemplações por grupo e por assembleia, de janeiro a novembro de 2026,
+    mais prazo, assembleia atual e participantes de cada grupo.
+    Um grupo por linha. Em "m", cada mês traz, nesta ordem:
+    sorteio ativa, sorteio excluída, Fidelidade 6, Fidelidade 12,
+    Lance Livre, Fixo Embutido, Fidelidade 18.
+    Em "l" ficam os lances livres que contemplaram, em parcelas.
+
+fonte/montar.py
+    Junta o modelo com os dados e gera de novo o "Estudo de Grupo HS.html".
+    Uso (precisa de Python 3):  python montar.py
+
+
+COMO INCLUIR OS PARTICIPANTES DE OUTRO GRUPO OU ASSEMBLEIA
+----------------------------------------------------------
+1. Abra fonte/estudo.html em um editor de texto e procure por "const PART".
+2. Acrescente o grupo e o mês no mesmo formato do 1160:
+
+   const PART = {
+     '1160': {'2026-11': {sorteio: 1738, fid6: 1725, fid12: 713, fid18: 327, livre: 80}},
+     '1170': {'2026-11': {sorteio: 0, fid6: 0, fid12: 0, fid18: 0, emb: 0, livre: 0}}
+   };
+
+   sorteio = participantes do sorteio; fid6, fid12 e fid18 = fidelidades;
+   emb = Fixo Embutido; livre = ofertas de lance livre.
+   Deixe de fora a modalidade que o grupo não tem.
+3. Rode  python montar.py  dentro da pasta fonte.
+
+
+MAPA DE COTAS
+-------------
+Enquanto a base do grupo não é carregada, a tela mostra COTAS FICTÍCIAS
+(posição, vendas e corretores inventados), só para analisar o modelo.
+Para ver o grupo de verdade: botão "Carregar a base do grupo" e arraste a
+planilha (Excel ou CSV, uma linha por cota) ou cole as linhas com Ctrl+V.
+Colunas procuradas: cota, situação, contemplação e corretor ou matrícula.
+A base fica só no navegador de quem carregou. Ler Excel precisa de internet.
+Duas situações, no seletor acima do mapa:
+  Só contempladas       a cota soma só os números de contempladas ao lado
+                        (contemplada não volta ao sorteio).
+  Contempladas e vagas  soma também os números de vagas e excluídas ao lado;
+                        vale só enquanto essas vagas não forem vendidas.
+A regra do sorteio (para onde vai o número que cai em cota que não concorre)
+também é escolhida acima do mapa e deve seguir o regulamento.
+
+
+DE ONDE VÊM OS NÚMEROS
+----------------------
+Contemplações: resultados de assembleia da HS Consórcios (GDI), jan a nov/2026.
+Ficha dos grupos: relatório "Grupos disponíveis para venda" de 21/11/2026.
+Participantes por faixa: por enquanto só o grupo 1160, assembleia de novembro/2026.
